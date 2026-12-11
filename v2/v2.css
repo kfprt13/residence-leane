@@ -1,0 +1,96 @@
+/* Résidence Léane, version 2 : façade, axonométrie du A 306, vues à 360°. Charte Mendes Promotion. */
+:root {
+  --noir: #0A0A0A; --encre: #14130F; --blanc: #F8F6F2; --creme: #F0EDE6; --papier: #EDE8DF;
+  --or: #C9A96E; --or-fonce: #8B7340; --or-clair: #E8D5A8;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Outfit", system-ui, sans-serif;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--noir); color: var(--blanc); font: 300 16px/1.55 var(--sans); overflow: hidden; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+em { font-style: italic; color: var(--or); }
+:focus-visible { outline: 2px solid var(--or-clair); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.etiquette { display: block; font: 400 11px/1.4 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--or); }
+
+.bandeau-demo { position: fixed; z-index: 30; top: 0; left: 0; right: 0; padding: 6px 16px; background: var(--or); color: var(--noir); font-size: 12px; font-weight: 500; text-align: center; letter-spacing: .04em; }
+
+.ecran { position: fixed; inset: 0; padding-top: 30px; }
+.mention { position: absolute; z-index: 5; right: 18px; bottom: 12px; margin: 0; max-width: 70vw; font-size: 11px; letter-spacing: .03em; text-align: right; color: rgba(20,19,15,.55); }
+
+/* ---------- 1. Façade ---------- */
+.ecran--facade { background: #1b1d22; overflow: hidden; }
+.facade__cadre { position: absolute; inset: 30px 0 0; overflow: hidden; }
+.facade__cadre { transform-origin: 58% 40%; }
+.facade__zoom { position: absolute; inset: 0; transform-origin: 62% 40%; animation: respire 26s var(--ease) infinite alternate; }
+.facade__img, .facade__svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@keyframes respire { from { transform: scale(1.02); } to { transform: scale(1.09) translateX(-1.2%); } }
+.facade__bande { fill: var(--or); fill-opacity: 0; stroke: var(--or-clair); stroke-opacity: 0; stroke-width: 3; transition: fill-opacity .5s var(--ease), stroke-opacity .5s var(--ease); }
+.ecran--facade.survol .facade__bande { fill-opacity: .22; stroke-opacity: .9; }
+.facade__voile { position: absolute; inset: 30px 0 0; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,10,.62) 0%, rgba(10,10,10,0) 28%, rgba(10,10,10,0) 72%, rgba(10,10,10,.45) 100%); }
+.facade__entete { position: absolute; top: 52px; left: clamp(18px, 4vw, 56px); display: flex; align-items: center; gap: 16px; }
+.facade__entete img { width: 52px; height: 52px; }
+.facade__titre { margin: 2px 0 0; font: 300 clamp(34px, 5vw, 60px)/1 var(--serif); }
+.facade__cible { position: absolute; z-index: 4; left: 0; top: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: left; }
+.facade__point { position: relative; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 4px rgba(201,169,110,.35); }
+.facade__point::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--or-clair); animation: onde 2.2s ease-out infinite; }
+@keyframes onde { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+.facade__bulle { display: grid; gap: 2px; padding: 14px 18px; background: rgba(12,12,12,.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(201,169,110,.45); border-radius: 2px; transition: transform .4s var(--ease), border-color .4s; }
+.facade__bulle strong { font: 400 26px/1.1 var(--serif); }
+.facade__bulle > span:not(.etiquette) { font-size: 14px; color: rgba(248,246,242,.8); }
+.facade__voir { margin-top: 6px; color: var(--or-clair) !important; font-weight: 400; }
+.facade__cible:hover .facade__bulle, .facade__cible:focus-visible .facade__bulle { transform: translateX(4px); border-color: var(--or); }
+.mention--facade { color: rgba(248,246,242,.7); }
+
+/* ---------- 2. Axonométrie ---------- */
+.ecran--axo { color: var(--encre); pointer-events: none; }
+#scene3d { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; background: radial-gradient(120% 90% at 58% 52%, #F7F4EE 0%, #ECE6DB 60%, #DED6C8 100%); }
+#scene3d.pano { background: #0A0A0A; }
+.ecran--axo .bouton-retour, .ecran--axo .axo__fiche { pointer-events: auto; }
+.axo__ui { position: absolute; z-index: 5; top: 48px; left: clamp(14px, 3vw, 40px); display: grid; gap: 14px; justify-items: start; }
+.bouton-retour { padding: 8px 14px; border: 1px solid rgba(20,19,15,.2); border-radius: 2px; background: rgba(248,246,242,.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 14px; color: var(--encre); transition: background .3s; }
+.bouton-retour:hover { background: #fff; }
+.axo__fiche { width: min(300px, 80vw); padding: 18px 20px 14px; background: rgba(248,246,242,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(139,115,64,.25); }
+.axo__fiche .etiquette { color: var(--or-fonce); }
+.axo__titre { margin: 6px 0 4px; font: 300 32px/1.05 var(--serif); }
+.axo__titre em { color: var(--or-fonce); }
+.axo__chiffres { margin: 0 0 10px; font-size: 14px; color: rgba(20,19,15,.75); }
+.axo__consigne { margin: 0 0 8px; font-size: 13px; color: rgba(20,19,15,.6); }
+.axo__pieces { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(20,19,15,.12); }
+.axo__pieces button { display: flex; justify-content: space-between; width: 100%; padding: 7px 2px; border: 0; border-bottom: 1px solid rgba(20,19,15,.08); background: none; font-size: 14px; color: var(--encre); text-align: left; transition: color .25s, padding .25s var(--ease); }
+.axo__pieces button span:last-child { color: rgba(20,19,15,.5); font-variant-numeric: tabular-nums; }
+.axo__pieces button:hover, .axo__pieces button.actif { color: var(--or-fonce); padding-left: 8px; }
+.etiquettes { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.etiq { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 4px 10px; border-radius: 20px; background: rgba(20,19,15,.78); color: var(--blanc); font-size: 12px; white-space: nowrap; opacity: 0; transition: opacity .35s var(--ease); }
+.etiq.voir { opacity: 1; }
+.etiq b { font-weight: 400; color: var(--or-clair); margin-left: 6px; }
+.attente { position: absolute; z-index: 6; left: 50%; top: 52%; transform: translate(-50%, -50%); padding: 10px 18px; background: rgba(20,19,15,.8); color: var(--blanc); font-size: 14px; border-radius: 20px; }
+
+/* ---------- 3. Vue à 360° ---------- */
+.ecran--pano { background: transparent; pointer-events: none; }
+.pano__ui { position: absolute; z-index: 5; top: 48px; left: clamp(14px, 3vw, 40px); right: clamp(14px, 3vw, 40px); display: flex; align-items: flex-start; gap: 18px; }
+.pano__ui > * { pointer-events: auto; }
+.pano__titre { padding: 12px 18px; background: rgba(12,12,12,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.pano__titre h2 { margin: 2px 0 0; font: 300 30px/1.05 var(--serif); }
+.pano__surface { margin: 2px 0 0; font-size: 13px; color: rgba(248,246,242,.75); }
+.pano__nav { margin-left: auto; display: flex; gap: 8px; }
+.pano__nav button { width: 42px; height: 42px; border: 1px solid rgba(248,246,242,.4); border-radius: 50%; background: rgba(12,12,12,.5); font-size: 22px; line-height: 1; }
+.pano__nav button:hover { border-color: var(--or); color: var(--or-clair); }
+.ecran--pano .bouton-retour { background: rgba(12,12,12,.55); color: var(--blanc); border-color: rgba(248,246,242,.35); }
+.pano__aide { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 20px; background: rgba(12,12,12,.55); font-size: 13px; transition: opacity .6s; }
+.ecran--pano .mention { color: rgba(248,246,242,.75); }
+
+.fondu { position: fixed; inset: 0; z-index: 20; background: #F3EFE8; opacity: 0; pointer-events: none; }
+
+@media (max-width: 700px) {
+  .axo__fiche { padding: 12px 14px 8px; }
+  .axo__titre { font-size: 24px; }
+  .axo__pieces { display: none; }
+  .facade__bulle strong { font-size: 21px; }
+  .pano__titre h2 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .facade__zoom, .facade__point::after { animation: none; }
+}

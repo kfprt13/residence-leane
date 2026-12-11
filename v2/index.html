@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Résidence Léane · Logement A 306 · Maquette Vive</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+<div class="bandeau-demo">Démonstration privée préparée par Maquette Vive pour Mendes Promotion · disponibilités fictives</div>
+
+<canvas id="scene3d" aria-hidden="true" hidden></canvas>
+
+<!-- 1. Façade -->
+<section id="facade" class="ecran ecran--facade" aria-labelledby="f-titre">
+  <div class="facade__cadre">
+   <div class="facade__zoom">
+    <img id="facade-img" class="facade__img" src="../assets/facade-rue.jpg" alt="Façade de la Résidence Léane côté boulevard du Midi, au Raincy" width="2400" height="1600">
+    <svg class="facade__svg" viewBox="0 0 3000 2000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <polygon id="f-bande" class="facade__bande" points="1000,727 2335,599 2335,880 1000,937"></polygon>
+    </svg>
+   </div>
+  </div>
+  <div class="facade__voile"></div>
+  <header class="facade__entete">
+    <img src="../assets/logo-mendes.png" alt="Mendes Promotion" width="52" height="52">
+    <div>
+      <span class="etiquette">Mendes Promotion · Le Raincy</span>
+      <h1 id="f-titre" class="facade__titre">Résidence <em>Léane</em></h1>
+    </div>
+  </header>
+  <button type="button" id="f-cible" class="facade__cible" aria-label="Découvrir le logement A 306 au 3e étage">
+    <span class="facade__point" aria-hidden="true"></span>
+    <span class="facade__bulle">
+      <span class="etiquette">3e étage · A 306</span>
+      <strong>T4 · <span id="f-surf">84 m²</span></strong>
+      <span id="f-ext">+ 42 m² de terrasses</span>
+      <span class="facade__voir">Découvrir le logement →</span>
+    </span>
+  </button>
+  <p class="mention mention--facade">Perspective Mendes Promotion · non contractuelle</p>
+</section>
+
+<!-- 2. Axonométrie du logement -->
+<section id="axo" class="ecran ecran--axo" aria-labelledby="a-titre" hidden>
+  <div id="etiquettes" class="etiquettes" aria-hidden="true"></div>
+  <div class="axo__ui">
+    <button type="button" class="bouton-retour" id="a-retour">← Façade</button>
+    <div class="axo__fiche">
+      <span class="etiquette">Logement A 306 · 3e étage</span>
+      <h2 id="a-titre" class="axo__titre">T4 <em>avec terrasses</em></h2>
+      <p class="axo__chiffres"><span id="a-hab">84 m²</span> habitables · <span id="a-ext">42 m²</span> de terrasses</p>
+      <p class="axo__consigne">Choisissez une pièce pour y entrer.</p>
+      <ul id="a-pieces" class="axo__pieces"></ul>
+    </div>
+  </div>
+  <p class="mention">Maquette 3D d’après les plans de vente Mendes Promotion du 24/11/2025 · aménagement indicatif · non contractuelle</p>
+  <div id="a-attente" class="attente" role="status">Chargement du logement…</div>
+</section>
+
+<!-- 3. Vue à 360° d'une pièce -->
+<section id="pano" class="ecran ecran--pano" aria-labelledby="p-titre" hidden>
+  <div class="pano__ui">
+    <button type="button" class="bouton-retour" id="p-retour">← Plan du logement</button>
+    <div class="pano__titre">
+      <span class="etiquette">A 306 · vue à 360°</span>
+      <h2 id="p-titre"></h2>
+      <p id="p-surface" class="pano__surface"></p>
+    </div>
+    <div class="pano__nav">
+      <button type="button" id="p-prec" aria-label="Pièce précédente">‹</button>
+      <button type="button" id="p-suiv" aria-label="Pièce suivante">›</button>
+    </div>
+  </div>
+  <p class="pano__aide" id="p-aide">Faites glisser pour regarder autour de vous</p>
+  <p class="mention" id="p-mention">Vue 3D indicative · non contractuelle</p>
+</section>
+
+<div id="fondu" class="fondu" aria-hidden="true"></div>
+
+<script src="../data.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/addons/"
+} }
+</script>
+<script type="module" src="axo.js"></script>
+</body>
+</html>
