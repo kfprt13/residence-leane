@@ -21,3 +21,7 @@ Méthode, pour chaque vue :
 Le tableau suspendu au milieu du séjour (erreur de la maquette Blender) est masqué dans `axo.js` (`masquerErreurs`).
 Les terrasses ont un arrière-plan générique : à refaire avec les photos du quartier.
 Prompts complets : flux ElevenLabs « Résidence Léane · A 306 · axonométrie et 360° ».
+
+## Reprises (même jour, ≈ 0,66 $)
+Chambre 1 (lit recadré et tourné), cuisine (fenêtre inventée) et salle de bains (fenêtre inventée dans la douche) s'écartaient de la maquette : refaites avec un prompt qui commence par « Edit image 1; do not create a new composition », décrit la position de chaque mur, meuble et ouverture, et interdit toute nouvelle ouverture. Les 3 reprises se superposent au cadrage 3D.
+Coût total de la séance : ≈ 3,10 $.

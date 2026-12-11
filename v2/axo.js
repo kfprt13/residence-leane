@@ -24,14 +24,14 @@ var PANOS = {
 };
 // Vues fixes réalistes (photos 16:9, appareil 24 mm à 1,45 m) : remplacent le 360° quand elles existent.
 var VUES = {
-  "Pièce principale": [{ src: "vues/sejour-1.jpg", ia: true }, { src: "vues/sejour-2.jpg", ia: true }],
-  "Cuisine": [{ src: "vues/cuisine.jpg", ia: true }],
-  "Chambre 1": [{ src: "vues/chambre-1.jpg", ia: true }],
-  "Chambre 2": [{ src: "vues/chambre-2.jpg", ia: true }],
-  "Chambre 3": [{ src: "vues/chambre-3.jpg", ia: true }],
-  "Sdb": [{ src: "vues/sdb.jpg", ia: true }],
-  "Terrasse 1": [{ src: "vues/terrasse-1.jpg", ia: true }],
-  "Terrasse 2": [{ src: "vues/terrasse-2.jpg", ia: true }],
+  "Pièce principale": [{ src: "vues/sejour-1.jpg?v=6", ia: true }, { src: "vues/sejour-2.jpg?v=6", ia: true }],
+  "Cuisine": [{ src: "vues/cuisine.jpg?v=6", ia: true }],
+  "Chambre 1": [{ src: "vues/chambre-1.jpg?v=6", ia: true }],
+  "Chambre 2": [{ src: "vues/chambre-2.jpg?v=6", ia: true }],
+  "Chambre 3": [{ src: "vues/chambre-3.jpg?v=6", ia: true }],
+  "Sdb": [{ src: "vues/sdb.jpg?v=6", ia: true }],
+  "Terrasse 1": [{ src: "vues/terrasse-1.jpg?v=6", ia: true }],
+  "Terrasse 2": [{ src: "vues/terrasse-2.jpg?v=6", ia: true }],
 };
 // Axonométrie : image réaliste (IA, calée sur la maquette) par défaut ; ?3d pour la maquette 3D tournante et les exports.
 var IMAGE = !new URLSearchParams(location.search).has("3d");
