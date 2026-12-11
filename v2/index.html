@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="v2.css?v=3">
 </head>
 <body>
 <div class="bandeau-demo">Démonstration privée préparée par Maquette Vive pour Mendes Promotion · disponibilités fictives</div>
@@ -48,8 +48,8 @@
 <!-- 2. Axonométrie du logement -->
 <section id="axo" class="ecran ecran--axo" aria-labelledby="a-titre" hidden>
   <div class="axo__plan" aria-hidden="true">
-    <div id="a-toile" class="axo__toile">
-      <img src="axo/ia.jpg" alt="" decoding="async">
+    <div id="a-toile" class="axo__toile" style="position:absolute">
+      <img src="axo/ia.jpg?v=3" alt="" decoding="async" style="display:block;width:100%;height:100%">
       <svg id="a-formes" class="axo__formes" viewBox="0 0 2752 1536" preserveAspectRatio="none"></svg>
     </div>
   </div>
@@ -96,6 +96,6 @@
   "three/addons/": "./vendor/addons/"
 } }
 </script>
-<script type="module" src="axo.js"></script>
+<script type="module" src="axo.js?v=3"></script>
 </body>
 </html>

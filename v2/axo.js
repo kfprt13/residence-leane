@@ -404,7 +404,7 @@ function cadrer() {
   var W = window.innerWidth, H = window.innerHeight, b = PLAN.boite;
   var gauche = W > 900 ? Math.min(340, W * 0.24) + 40 : 0, haut = W > 900 ? 40 : 150, bas = 50;
   var lw = W - gauche - 24, lh = H - haut - bas;
-  var bw = (b[2] - b[0]) * 1.12, bh = (b[3] - b[1]) * 1.18;
+  var m = W > 900 ? 1.5 : 1.04, bw = (b[2] - b[0]) * m, bh = (b[3] - b[1]) * (m + 0.05);   // marge autour du logement : du recul
   var k = Math.min(lw / bw, lh / bh);
   var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   cadrage = { k: k, x: gauche + lw / 2 - cx * k, y: haut + lh / 2 - cy * k };
