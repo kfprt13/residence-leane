@@ -842,3 +842,45 @@ window.__liste = function (x0, x1, z0, z1, y0, y1) {
   });
   return out;
 };
+
+/* ---------- Export d'une vue panoramique cylindrique (base des photos larges, à faire glisser) ---------- */
+// ?3d puis : await window.exporterCyl([x, z], [x, z], 140, 3360, 1440) → JPEG ; appareil à 1,45 m, verticales droites
+window.exporterCyl = function (de, vers, champH, w, h) {
+  if (IMAGE) return Promise.reject(new Error("ouvrir la page avec ?3d pour exporter"));
+  return init3D().then(function () {
+    var rt = new THREE.WebGLCubeRenderTarget(2048, { type: THREE.HalfFloatType });
+    var cc = new THREE.CubeCamera(0.05, 80, rt);
+    U.uActif.value = 0; plafonds.visible = true; zones.visible = false;
+    var milieu = [(de[0] + vers[0]) / 2, (de[1] + vers[1]) / 2];
+    lampePano.position.set(milieu[0], 2.25, milieu[1]); lampePano.intensity = 2.5;
+    hemi.intensity = 0.55; var soleil = sun.intensity; sun.intensity = 0;
+    cc.position.set(de[0], 1.45, de[1]); cc.update(renderer, scene);
+    U.uActif.value = 1; plafonds.visible = false; zones.visible = true; lampePano.intensity = 0; hemi.intensity = 0.75; sun.intensity = soleil;
+    var o = window.exporterCyl.o || { fx: -1, dc: 0 };
+    var cap = Math.atan2(vers[0] - de[0], vers[1] - de[1]) * o.fx + o.dc, theta = (champH || 140) * Math.PI / 180;
+    var demiV = (h / w) * theta / 2;          // projection cylindrique : même échelle en largeur et en hauteur au centre
+    var cible2 = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType });
+    var mat = new THREE.ShaderMaterial({
+      uniforms: { cube: { value: rt.texture }, expo: { value: renderer.toneMappingExposure }, cap: { value: cap }, theta: { value: theta }, demiV: { value: demiV } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: [
+        "uniform samplerCube cube; uniform float expo, cap, theta, demiV; varying vec2 vUv;",
+        "vec3 aces(vec3 c){ c *= expo / 0.6; c = (c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14); return clamp(c,0.0,1.0); }",
+        "vec3 srgb(vec3 c){ return mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4))-0.055, step(0.0031308, c)); }",
+        "void main(){ float lo = cap + (vUv.x - 0.5) * theta; float y = (vUv.y - 0.5) * 2.0 * demiV;",
+        "  vec3 d = normalize(vec3(sin(lo), y, cos(lo))); d.x = d.x * fx;",
+        "  gl_FragColor = vec4(srgb(aces(textureCube(cube, d).rgb)), 1.0); }"].join("\n").replace("uniform float expo,", "uniform float fx, expo,"),
+      depthTest: false, depthWrite: false
+    });
+    mat.uniforms.fx = { value: o.fx };
+    var q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat), sc = new THREE.Scene(), cam = new THREE.Camera(); sc.add(q);
+    var tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setRenderTarget(cible2); renderer.render(sc, cam); renderer.setRenderTarget(null); renderer.toneMapping = tm;
+    var px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(cible2, 0, 0, w, h, px);
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var ctx = c.getContext("2d"), im = ctx.createImageData(w, h);
+    for (var yy = 0; yy < h; yy++) im.data.set(px.subarray((h - 1 - yy) * w * 4, (h - yy) * w * 4), yy * w * 4);
+    ctx.putImageData(im, 0, 0); cible2.dispose(); rt.dispose();
+    return c.toDataURL("image/jpeg", 0.92);
+  });
+};
