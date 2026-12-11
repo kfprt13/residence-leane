@@ -587,6 +587,14 @@ function placerCible() {
   x = Math.max(12, Math.min(W - bw - 12, x)); y = Math.max(140, Math.min(H - 120, y));
   b.style.transform = "translate(" + x + "px," + (y - 9) + "px)";
 }
+// erreur de la maquette Blender : un tableau suspendu au milieu du séjour, sans mur derrière (x ≈ 21,4 ; z ≈ 13,8)
+function masquerErreurs() {
+  var bb = new THREE.Box3(), c = new THREE.Vector3(), t = new THREE.Vector3();
+  maquette.traverse(function (o) {
+    if (!o.isMesh) return; bb.setFromObject(o); bb.getCenter(c); bb.getSize(t);
+    if (c.x > 21.25 && c.x < 21.5 && c.z > 13.3 && c.z < 14.4 && c.y > 1.2 && c.y < 2 && t.x < 0.1) o.visible = false;
+  });
+}
 function init3D() {
   if (pret) return pret;
   init();
@@ -595,7 +603,7 @@ function init3D() {
       .then(function () { var im = toile.querySelector("img"); return im.complete ? null : new Promise(function (ok) { im.onload = im.onerror = ok; }); });
     return pret;
   }
-  pret = charger().then(function () { taille(); placerCamera(); renderer.render(scene, camera); });
+  pret = charger().then(function () { masquerErreurs(); taille(); placerCamera(); renderer.render(scene, camera); });
   return pret;
 }
 
@@ -725,4 +733,35 @@ window.exporterAxo = function (w, h) {
     renderer.setPixelRatio(vieux[0]); taille();
     return { image: image, pieces: pieces, camera: { azimut: AZIMUT, pente: PENTE, demi: demi, centre: [centre.x, centre.y, centre.z] } };
   });
+};
+
+/* ---------- Export d'une vue fixe en perspective (base des photos réalistes) ---------- */
+// ?3d puis : await window.exporterVue([x, z], [x, z], 46, 2560, 1440) → JPEG ; appareil à 1,45 m, visée horizontale (verticales droites)
+window.exporterVue = function (de, vers, fovV, w, h) {
+  if (IMAGE) return Promise.reject(new Error("ouvrir la page avec ?3d pour exporter"));
+  return init3D().then(function () {
+    var cam = new THREE.PerspectiveCamera(fovV || 46, w / h, 0.05, 80);
+    cam.position.set(de[0], 1.45, de[1]); cam.lookAt(vers[0], 1.45, vers[1]);
+    var vieux = renderer.getPixelRatio();
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    U.uActif.value = 0; plafonds.visible = true; zones.visible = false;
+    var milieu = [(de[0] + vers[0]) / 2, (de[1] + vers[1]) / 2];
+    lampePano.position.set(milieu[0], 2.25, milieu[1]); lampePano.intensity = 2.5;
+    hemi.intensity = 0.55; var soleil = sun.intensity; sun.intensity = 0;
+    renderer.setClearColor(0xffffff, 1); renderer.render(scene, cam);
+    var image = canvas.toDataURL("image/jpeg", 0.92);
+    renderer.setClearColor(0x000000, 0);
+    U.uActif.value = 1; plafonds.visible = false; zones.visible = true; lampePano.intensity = 0; hemi.intensity = 0.75; sun.intensity = soleil;
+    renderer.setPixelRatio(vieux); taille();
+    return image;
+  });
+};
+// outil de mise au point : objets d'une zone (x, z) entre deux hauteurs
+window.__liste = function (x0, x1, z0, z1, y0, y1) {
+  var out = [], bb = new THREE.Box3(), c = new THREE.Vector3(), s = new THREE.Vector3();
+  maquette.traverse(function (o) {
+    if (!o.isMesh) return; bb.setFromObject(o); bb.getCenter(c); bb.getSize(s);
+    if (c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1 && c.y > y0 && c.y < y1) out.push([o.name, o.parent && o.parent.name, o.userData && o.userData.type, c.toArray().map(function (v) { return +v.toFixed(2); }), s.toArray().map(function (v) { return +v.toFixed(2); })]);
+  });
+  return out;
 };
