@@ -69,7 +69,7 @@ var raycaster = new THREE.Raycaster(), pointeur = new THREE.Vector2();
 var PIECES = [], parNom = {}, etiquettes = {};
 
 function init() {
-  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: false });
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -331,7 +331,7 @@ function piecesCliquables(d) {
     var info = (lot.pieces || []).filter(function (q) { return q.nom === p.nom; })[0] || {};
     var a = arrets[p.nom];
     var piece = { nom: p.nom, titre: NOMS[p.nom] || p.nom.replace(/(\d)$/, " $1").replace(/\s+/g, " "), surface: surfaceDe(p.nom) || info.surface,
-      x: info.x != null ? info.x : a.p[0], z: info.z != null ? info.z : a.p[1], vue: a.p, regard: a.regard, zone: z, slug: slug(p.nom) };
+      x: info.x != null ? info.x : a.p[0], z: info.z != null ? info.z : a.p[1], vue: a.p, regard: a.regard, zone: z, slug: slug(p.nom), poly: p.poly };
     PIECES.push(piece); parNom[p.nom] = piece;
   });
   PIECES.sort(function (a, b) { return ORDRE.indexOf(a.nom) - ORDRE.indexOf(b.nom); });
@@ -615,5 +615,33 @@ window.exporterPano = function (nom, largeur) {
     ctx.putImageData(im, 0, 0);
     rt.dispose();
     return c.toDataURL("image/jpeg", 0.9);
+  });
+};
+
+/* ---------- Export de l'axonométrie (image de base pour l'habillage réaliste) et du contour des pièces ---------- */
+// await window.exporterAxo(2560, 1440) → { image: JPEG, pieces: { nom: [[x, y], ...] en pixels de l'image } }
+window.exporterAxo = function (w, h) {
+  return init3D().then(function () {
+    var vieux = [renderer.getPixelRatio(), window.innerWidth, window.innerHeight];
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    var a = w / h, demi = rayon * 0.62;
+    camera.left = -demi * a; camera.right = demi * a; camera.top = demi; camera.bottom = -demi; camera.zoom = 1; camera.updateProjectionMatrix();
+    azimut = azimutVise = AZIMUT; cible.copy(centre); placerCamera();
+    zones.visible = false;
+    renderer.setClearColor(0xEFEAE2, 1); renderer.render(scene, camera);
+    var image = canvas.toDataURL("image/jpeg", 0.92);
+    renderer.setClearColor(0x000000, 0); zones.visible = true;
+    var pieces = {}, v = new THREE.Vector3();
+    zones.children.forEach(function (z) {
+      var pos = z.geometry.attributes.position, pts = [];
+      var src = null;
+      PIECES.forEach(function (p) { if (p.zone === z) src = p; });
+      // contour : on reprojette le polygone de la pièce (au niveau du sol)
+      var poly = src && src.poly ? src.poly : null;
+      (poly || []).forEach(function (q) { v.set(q[0], 0.03, q[1]).project(camera); pts.push([Math.round((v.x + 1) / 2 * w), Math.round((1 - v.y) / 2 * h)]); });
+      pieces[z.userData.nom] = pts;
+    });
+    renderer.setPixelRatio(vieux[0]); taille();
+    return { image: image, pieces: pieces, camera: { azimut: AZIMUT, pente: PENTE, demi: demi, centre: [centre.x, centre.y, centre.z] } };
   });
 };
