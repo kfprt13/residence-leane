@@ -63,6 +63,15 @@ em { font-style: italic; color: var(--or); }
 .axo__pieces button span:last-child { color: rgba(20,19,15,.5); font-variant-numeric: tabular-nums; }
 .axo__pieces button:hover, .axo__pieces button.actif { color: var(--or-fonce); padding-left: 8px; }
 .etiquettes { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.axo__plan { position: absolute; inset: 0; overflow: hidden; background: #ECE4E0; }
+.axo__toile { position: absolute; will-change: transform; }
+.axo__toile img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none;
+  --bord: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-image: var(--bord); -webkit-mask-composite: source-in; mask-image: var(--bord); mask-composite: intersect; }
+.axo__formes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.axo__formes polygon { pointer-events: auto; cursor: pointer; fill: #C9A96E; fill-opacity: 0; stroke: #8B7340; stroke-opacity: 0; stroke-width: 3; transition: fill-opacity .35s var(--ease), stroke-opacity .35s var(--ease); }
+.axo__formes polygon.on { fill-opacity: .3; stroke-opacity: .9; }
+.axo__toile .etiq { z-index: 2; pointer-events: none; }
 .etiq { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 4px 10px; border-radius: 20px; background: rgba(20,19,15,.78); color: var(--blanc); font-size: 12px; white-space: nowrap; opacity: 0; transition: opacity .35s var(--ease); }
 .etiq.voir { opacity: 1; }
 .etiq b { font-weight: 400; color: var(--or-clair); margin-left: 6px; }

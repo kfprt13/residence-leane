@@ -47,6 +47,12 @@
 
 <!-- 2. Axonométrie du logement -->
 <section id="axo" class="ecran ecran--axo" aria-labelledby="a-titre" hidden>
+  <div class="axo__plan" aria-hidden="true">
+    <div id="a-toile" class="axo__toile">
+      <img src="axo/ia.jpg" alt="" decoding="async">
+      <svg id="a-formes" class="axo__formes" viewBox="0 0 2752 1536" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
   <div id="etiquettes" class="etiquettes" aria-hidden="true"></div>
   <div class="axo__ui">
     <button type="button" class="bouton-retour" id="a-retour">← Façade</button>
@@ -58,7 +64,7 @@
       <ul id="a-pieces" class="axo__pieces"></ul>
     </div>
   </div>
-  <p class="mention">Maquette 3D d’après les plans de vente Mendes Promotion du 24/11/2025 · aménagement indicatif · non contractuelle</p>
+  <p class="mention" id="a-mention">Image générée avec assistance IA d’après la maquette 3D des plans de vente Mendes Promotion du 24/11/2025 · aménagement indicatif · non contractuelle</p>
   <div id="a-attente" class="attente" role="status">Chargement du logement…</div>
 </section>
 

@@ -20,8 +20,11 @@ var INFO = (window.LOTS || []).filter(function (l) { return l.id === LOT; })[0] 
 
 // Panoramas réalistes livrés (images équirectangulaires 2:1). Une pièce absente ici est montrée en 3D.
 var PANOS = {
-  // "Pièce principale": { src: "pano/piece-principale.jpg", ia: true },
+  "Pièce principale": { src: "pano/piece-principale.jpg", ia: true },
 };
+// Axonométrie : image réaliste (IA, calée sur la maquette) par défaut ; ?3d pour la maquette 3D tournante et les exports.
+var IMAGE = !new URLSearchParams(location.search).has("3d");
+var PLAN = { l: 2752, h: 1536 };
 
 /* ---------- Coupe : un seul jeu de réglages pour toutes les matières ---------- */
 var MARGE = 0.42;
@@ -321,8 +324,6 @@ function slug(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase
 function piecesCliquables(d) {
   var lot = d.lots[LOT], arrets = {};
   (lot.route || []).forEach(function (r) { if (r.stop) arrets[r.stop] = r; });
-  var ORDRE = ["Pièce principale", "Cuisine", "Chambre 1", "Chambre 2", "Chambre 3", "Sdb", "Terrasse 1", "Terrasse 2"];
-  var NOMS = { "Pièce principale": "Séjour", "Sdb": "Salle de bains" };
   d.pieces3d.filter(function (p) { return p.lot === LOT && arrets[p.nom]; }).forEach(function (p) {
     var s = new THREE.Shape(p.poly.map(function (q) { return new THREE.Vector2(q[0], q[1]); }));
     var g = new THREE.ShapeGeometry(s); g.rotateX(Math.PI / 2); g.translate(0, 0.035, 0);
@@ -330,12 +331,18 @@ function piecesCliquables(d) {
     var z = new THREE.Mesh(g, m); z.renderOrder = 3; z.userData.nom = p.nom; zones.add(z);
     var info = (lot.pieces || []).filter(function (q) { return q.nom === p.nom; })[0] || {};
     var a = arrets[p.nom];
-    var piece = { nom: p.nom, titre: NOMS[p.nom] || p.nom.replace(/(\d)$/, " $1").replace(/\s+/g, " "), surface: surfaceDe(p.nom) || info.surface,
+    var piece = { nom: p.nom, titre: titreDe(p.nom), surface: surfaceDe(p.nom) || info.surface,
       x: info.x != null ? info.x : a.p[0], z: info.z != null ? info.z : a.p[1], vue: a.p, regard: a.regard, zone: z, slug: slug(p.nom), poly: p.poly };
     PIECES.push(piece); parNom[p.nom] = piece;
   });
+  listePieces();
+}
+var ORDRE = ["Pièce principale", "Cuisine", "Chambre 1", "Chambre 2", "Chambre 3", "Sdb", "Terrasse 1", "Terrasse 2"];
+var NOMS = { "Pièce principale": "Séjour", "Sdb": "Salle de bains" };
+function titreDe(nom) { return NOMS[nom] || nom.replace(/(\d)$/, " $1").replace(/\s+/g, " "); }
+function listePieces() {
   PIECES.sort(function (a, b) { return ORDRE.indexOf(a.nom) - ORDRE.indexOf(b.nom); });
-  var ul = $("a-pieces"), lay = $("etiquettes");
+  var ul = $("a-pieces"), lay = IMAGE ? $("a-toile") : $("etiquettes");
   PIECES.forEach(function (p) {
     var li = document.createElement("li"), bt = document.createElement("button");
     bt.type = "button"; bt.innerHTML = "<span>" + p.titre + "</span><span>" + m2(p.surface) + "</span>";
@@ -345,6 +352,7 @@ function piecesCliquables(d) {
     bt.addEventListener("click", function () { entrer(p.nom); });
     p.bouton = bt; li.appendChild(bt); ul.appendChild(li);
     var e = document.createElement("div"); e.className = "etiq"; e.innerHTML = p.titre + "<b>" + m2(p.surface) + "</b>";
+    if (IMAGE) { e.style.left = (p.cx / PLAN.l * 100) + "%"; e.style.top = (p.cy / PLAN.h * 100) + "%"; }
     lay.appendChild(e); etiquettes[p.nom] = e;
   });
 }
@@ -353,11 +361,55 @@ function marquer(nom) {
   survol = nom;
   PIECES.forEach(function (p) {
     var on = p.nom === nom;
-    gsap.to(p.zone.material, { opacity: on ? 0.34 : 0, duration: 0.35, ease: "power2.out", overwrite: true });
+    if (IMAGE) p.forme.classList.toggle("on", on);
+    else gsap.to(p.zone.material, { opacity: on ? 0.34 : 0, duration: 0.35, ease: "power2.out", overwrite: true });
     etiquettes[p.nom].classList.toggle("voir", on);
     p.bouton.classList.toggle("actif", on);
   });
-  canvas.style.cursor = nom ? "pointer" : "grab";
+  if (!IMAGE) canvas.style.cursor = nom ? "pointer" : "grab";
+}
+
+/* ---------- Axonométrie en image : pièces dessinées par-dessus (contours tirés de la maquette) ---------- */
+var toile = $("a-toile"), cadrage = { k: 1, x: 0, y: 0 };
+function construirePlan(pj) {
+  PLAN.l = pj.largeur; PLAN.h = pj.hauteur;
+  var svg = $("a-formes"); svg.setAttribute("viewBox", "0 0 " + PLAN.l + " " + PLAN.h);
+  Object.keys(pj.pieces).forEach(function (nom) {
+    var q = pj.pieces[nom], cx = 0, cy = 0, aire = 0, pts = q.poly;
+    for (var i = 0, n = pts.length; i < n; i++) {   // centre de gravité du polygone
+      var a = pts[i], b = pts[(i + 1) % n], c = a[0] * b[1] - b[0] * a[1];
+      aire += c; cx += (a[0] + b[0]) * c; cy += (a[1] + b[1]) * c;
+    }
+    cx /= 3 * aire; cy /= 3 * aire;
+    var f = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+    f.setAttribute("points", pts.map(function (v) { return v.join(","); }).join(" "));
+    var p = { nom: nom, titre: titreDe(nom), surface: surfaceDe(nom) || q.surface, x: q.x, z: q.z, vue: q.vue, regard: q.regard,
+      slug: slug(nom), poly: pts, cx: cx, cy: cy, forme: f };
+    f.addEventListener("mouseenter", function () { if (mode === "axo") marquer(nom); });
+    f.addEventListener("mouseleave", function () { if (mode === "axo") marquer(null); });
+    f.addEventListener("click", function () { entrer(nom); });
+    svg.appendChild(f);
+    PIECES.push(p); parNom[nom] = p;
+  });
+  // cadre utile : l'ensemble des pièces, avec une marge
+  var bx = [1e9, 1e9, -1e9, -1e9];
+  PIECES.forEach(function (p) { p.poly.forEach(function (v) { bx[0] = Math.min(bx[0], v[0]); bx[1] = Math.min(bx[1], v[1]); bx[2] = Math.max(bx[2], v[0]); bx[3] = Math.max(bx[3], v[1]); }); });
+  PLAN.boite = bx;
+  listePieces();
+  cadrer();
+  window.addEventListener("resize", cadrer);
+}
+function cadrer() {
+  if (!PLAN.boite) return;
+  var W = window.innerWidth, H = window.innerHeight, b = PLAN.boite;
+  var gauche = W > 900 ? Math.min(340, W * 0.24) + 40 : 0, haut = W > 900 ? 40 : 150, bas = 50;
+  var lw = W - gauche - 24, lh = H - haut - bas;
+  var bw = (b[2] - b[0]) * 1.12, bh = (b[3] - b[1]) * 1.18;
+  var k = Math.min(lw / bw, lh / bh);
+  var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  cadrage = { k: k, x: gauche + lw / 2 - cx * k, y: haut + lh / 2 - cy * k };
+  toile.style.width = PLAN.l * k + "px"; toile.style.height = PLAN.h * k + "px";
+  toile.style.left = cadrage.x + "px"; toile.style.top = cadrage.y + "px";
 }
 function pieceSous(e) {
   var r = canvas.getBoundingClientRect();
@@ -438,7 +490,7 @@ function boucle() {
     renderer.render(panoScene, panoCam);
     return;
   }
-  if (mode === "attente") return;
+  if (mode === "attente" || IMAGE) return;
   azimut += (azimutVise - azimut) * 0.08;
   placerCamera();
   renderer.render(scene, camera);
@@ -451,7 +503,7 @@ var fondu = $("fondu");
 function voile(on, duree) { return gsap.to(fondu, { opacity: on ? 1 : 0, duration: CALME ? 0.01 : duree, ease: "power2.inOut" }); }
 
 function versAxo() {
-  ecrans.axo.hidden = false; canvas.hidden = false; canvas.classList.remove("pano"); init3D();
+  ecrans.axo.hidden = false; canvas.hidden = IMAGE; canvas.classList.remove("pano"); init3D();
   var t = gsap.timeline();
   if (!CALME) t.to(".facade__cadre", { scale: 1.45, duration: 1.0, ease: "power2.in" }, 0);
   t.add(voile(true, 0.6), CALME ? 0 : 0.45);
@@ -459,6 +511,12 @@ function versAxo() {
     ecrans.facade.hidden = true;
     pret.then(function () {
       $("a-attente").hidden = true; mode = "axo";
+      if (IMAGE) {
+        gsap.fromTo(toile, { scale: CALME ? 1 : 0.86, opacity: CALME ? 1 : 0.4, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: CALME ? 0.01 : 1.6, ease: "power3.out" });
+        voile(false, 0.9);
+        $("a-pieces").querySelector("button") && $("a-pieces").querySelector("button").focus({ preventScroll: true });
+        return;
+      }
       cible.copy(centre); camera.zoom = CALME ? 1 : 0.55; camera.updateProjectionMatrix(); azimut = azimutVise + (CALME ? 0 : 0.9);
       gsap.to(camera, { zoom: 1, duration: CALME ? 0.01 : 1.8, ease: "power3.out", onUpdate: function () { camera.updateProjectionMatrix(); } });
       voile(false, 0.9);
@@ -480,13 +538,19 @@ function entrer(nom) {
   var p = parNom[nom]; if (!p) return;
   mode = "vol"; marquer(nom);
   var t = gsap.timeline();
+  if (IMAGE) {
+    etiquettes[nom].classList.remove("voir");
+    var sx = cadrage.x + p.cx * cadrage.k, sy = cadrage.y + p.cy * cadrage.k;
+    t.to(toile, { transformOrigin: (p.cx * cadrage.k) + "px " + (p.cy * cadrage.k) + "px", x: window.innerWidth / 2 - sx, y: window.innerHeight / 2 - sy,
+      scale: 3.1, duration: CALME ? 0.01 : 1.3, ease: "power3.inOut" }, 0);
+  } else
   t.to(cible, { x: p.x, y: 0.6, z: p.z, duration: CALME ? 0.01 : 1.15, ease: "power3.inOut" }, 0);
-  t.to(camera, { zoom: 3.1, duration: CALME ? 0.01 : 1.25, ease: "power3.inOut", onUpdate: function () { camera.updateProjectionMatrix(); renderer.render(scene, camera); placerEtiquettes(); } }, 0);
+  if (!IMAGE) t.to(camera, { zoom: 3.1, duration: CALME ? 0.01 : 1.25, ease: "power3.inOut", onUpdate: function () { camera.updateProjectionMatrix(); renderer.render(scene, camera); placerEtiquettes(); } }, 0);
   t.add(voile(true, 0.35), CALME ? 0 : 0.95);
   t.add(function () {
     ouvrirPano(nom); fov = 72; panoCam.fov = CALME ? 72 : 100; panoCam.updateProjectionMatrix();
     marquer(null); mode = "pano"; touche = false; $("p-aide").style.opacity = 1;
-    ecrans.axo.hidden = true; ecrans.pano.hidden = false; canvas.classList.add("pano"); canvas.style.cursor = "grab";
+    ecrans.axo.hidden = true; ecrans.pano.hidden = false; canvas.hidden = false; canvas.classList.add("pano"); canvas.style.cursor = "grab";
     voile(false, 0.7); $("p-retour").focus({ preventScroll: true });
   });
 }
@@ -496,6 +560,12 @@ function sortirPano() {
   t.add(function () {
     ecrans.pano.hidden = true; ecrans.axo.hidden = false; canvas.classList.remove("pano"); mode = "axo";
     voile(false, 0.6);
+    if (IMAGE) {
+      canvas.hidden = true;
+      gsap.to(toile, { x: 0, y: 0, scale: 1, duration: CALME ? 0.01 : 1.2, ease: "power3.inOut" });
+      if (courant && courant.bouton) courant.bouton.focus({ preventScroll: true });
+      return;
+    }
     gsap.to(cible, { x: centre.x, y: centre.y, z: centre.z, duration: CALME ? 0.01 : 1.1, ease: "power3.inOut" });
     gsap.to(camera, { zoom: 1, duration: CALME ? 0.01 : 1.2, ease: "power3.inOut", onUpdate: function () { camera.updateProjectionMatrix(); } });
     if (courant && courant.bouton) courant.bouton.focus({ preventScroll: true });
@@ -520,12 +590,21 @@ function placerCible() {
 function init3D() {
   if (pret) return pret;
   init();
+  if (IMAGE) {
+    pret = fetch("axo/pieces.json").then(function (r) { if (!r.ok) throw new Error("pièces"); return r.json(); }).then(construirePlan)
+      .then(function () { var im = toile.querySelector("img"); return im.complete ? null : new Promise(function (ok) { im.onload = im.onerror = ok; }); });
+    return pret;
+  }
   pret = charger().then(function () { taille(); placerCamera(); renderer.render(scene, camera); });
   return pret;
 }
 
 /* ---------- Événements ---------- */
 function brancher() {
+  if (!IMAGE) {
+    document.querySelector(".axo__plan").hidden = true;
+    $("a-mention").textContent = "Maquette 3D d’après les plans de vente Mendes Promotion du 24/11/2025 · aménagement indicatif · non contractuelle";
+  }
   var cb = $("f-cible");
   document.querySelector(".facade__zoom").appendChild(cb);
   if (INFO.hab) { $("f-surf").textContent = Math.round(INFO.hab) + " m²"; $("a-hab").textContent = m2(INFO.hab).replace(",0 ", " "); }
@@ -586,6 +665,7 @@ brancher();
 /* ---------- Export des panoramas de base (géométrie exacte) pour l'habillage réaliste ---------- */
 // Dans la console : await window.exporterPano("Chambre 1")  →  image JPEG 2:1 (équirectangulaire)
 window.exporterPano = function (nom, largeur) {
+  if (IMAGE) return Promise.reject(new Error("ouvrir la page avec ?3d pour exporter"));
   return init3D().then(function () {
     window.exporterPano.direct = true;
     var p = parNom[nom]; if (!p) throw new Error("pièce inconnue : " + nom);
@@ -621,6 +701,7 @@ window.exporterPano = function (nom, largeur) {
 /* ---------- Export de l'axonométrie (image de base pour l'habillage réaliste) et du contour des pièces ---------- */
 // await window.exporterAxo(2560, 1440) → { image: JPEG, pieces: { nom: [[x, y], ...] en pixels de l'image } }
 window.exporterAxo = function (w, h) {
+  if (IMAGE) return Promise.reject(new Error("ouvrir la page avec ?3d pour exporter"));
   return init3D().then(function () {
     var vieux = [renderer.getPixelRatio(), window.innerWidth, window.innerHeight];
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
