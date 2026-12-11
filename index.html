@@ -1,0 +1,218 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Démo Léane · Maquette Vive</title>
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="plus.css">
+<section class="bienvenue" id="bienvenue" aria-labelledby="bienvenue-titre">
+  <h1 id="bienvenue-titre" class="sr-only">Bienvenue dans la Résidence Léane</h1>
+  <svg class="plume" id="plume" viewBox="0 0 1200 330" aria-hidden="true"></svg>
+  <div class="croquis" id="croquis" aria-hidden="true"></div>
+  <p class="bienvenue__sous">Mendes Promotion · Le Raincy · cinquante logements, du T1 au T5</p>
+  <a class="bienvenue__suite" href="#maquette" aria-label="Découvrir la maquette"><span>Faites défiler pour découvrir la maquette</span><i aria-hidden="true">↓</i></a>
+</section>
+
+<div class="bandeau-demo">Démonstration privée préparée par Maquette Vive pour Mendes Promotion · disponibilités fictives</div>
+
+<header class="entete">
+  <img class="entete__logo" src="assets/logo-mendes.png" alt="Mendes Promotion" width="56" height="56">
+  <div class="entete__titre">
+    <span class="etiquette">Le Raincy · 8 bis–10 boulevard du Midi</span>
+    <span class="entete__nom">Résidence <em>Léane</em></span>
+  </div>
+</header>
+
+<main id="maquette">
+  <section class="intro">
+    <p class="etiquette">Choisissez votre étage</p>
+    <h2 class="intro__titre">Votre futur appartement, <em>directement sur la façade</em></h2>
+    <p class="intro__texte">Choisissez un étage du bâtiment A : il s’ouvre en 3D. Tournez autour, choisissez un logement, puis visitez-le.</p>
+  </section>
+
+  <section class="facade" aria-label="Façade côté boulevard du Midi">
+    <div class="facade__cadre">
+      <div id="facade-zoom" style="position:relative">
+        <img src="assets/facade-rue.jpg" alt="Façade de la Résidence Léane côté boulevard du Midi" width="2400" height="1600">
+        <svg class="facade__svg" viewBox="0 0 3000 2000" preserveAspectRatio="none" id="facade-svg" role="group" aria-label="Étages du bâtiment A"></svg>
+      </div>
+      <div class="facade__bulle" id="bulle" hidden></div>
+      <p class="facade__mention">Perspective Mendes Promotion · façades conformes au permis de construire · non contractuelle</p>
+    </div>
+    <nav class="etages" id="etages" aria-label="Étages"></nav>
+    <p class="facade__actions"><button type="button" class="bouton" id="ouvrir-quartier">Voir la résidence dans son quartier, en 3D</button></p>
+  </section>
+
+  <section class="etage" id="etage" hidden>
+    <div class="etage__tete">
+      <div>
+        <p class="etiquette" id="etage-sur" aria-live="polite">Bâtiment A</p>
+        <h2 id="etage-titre">Choisissez un étage</h2>
+      </div>
+      <div class="legende">
+        <span><i class="pastille pastille--dispo"></i>Disponible</span>
+        <span><i class="pastille pastille--reserve"></i>Réservé</span>
+        <span><i class="pastille pastille--vendu"></i>Vendu</span>
+      </div>
+    </div>
+    <div class="lots" id="lots"></div>
+    <div class="variantes" id="variantes" hidden>
+      <p class="etiquette">Configurations sur mesure</p>
+      <div class="lots" id="lots-variantes"></div>
+    </div>
+  </section>
+
+  <section class="chiffres">
+    <div><span class="chiffre">50</span><span class="etiquette">logements</span></div>
+    <div><span class="chiffre">T1–T5</span><span class="etiquette">typologies</span></div>
+    <div><span class="chiffre">R+5</span><span class="etiquette">niveaux</span></div>
+    <div><span class="chiffre">Juillet 2028</span><span class="etiquette">livraison</span></div>
+  </section>
+
+  <section class="quartier">
+    <p class="etiquette">Le Raincy</p>
+    <h2>Découvrir <em>le quartier</em></h2>
+    <p>La gare du RER E à quelques minutes à pied, les écoles, le marché, les commerces : tout est sur le plan.</p>
+    <p class="quartier__actions">
+      <button type="button" class="bouton bouton--plein" data-ouvrir-carte>Ouvrir le plan du quartier</button>
+      <button type="button" class="bouton" id="ouvrir-quartier-2">La résidence dans son quartier, en 3D</button>
+    </p>
+  </section>
+
+  <section class="batb">
+    <p class="etiquette">Bâtiment B</p>
+    <p>Les plans du bâtiment B ne font pas partie de cette démonstration. Ils s’ajoutent de la même façon.</p>
+  </section>
+
+  <section class="suite">
+    <p class="etiquette">Et ensuite</p>
+    <h2>La résidence <em>dans son quartier</em></h2>
+    <p>Cette maquette est construite à partir de vos plans de vente. La version complète ajoute l’immeuble entier dans son quartier, l’ensoleillement heure par heure et un espace où votre équipe met à jour les disponibilités elle-même.</p>
+    <a class="bouton" href="https://claude.ai/artifact/KZZE2MjjFiyrV69Y2F9TGH" target="_blank" rel="noopener">Voir un exemple complet en 3D</a>
+    <button type="button" class="bouton" id="admin-lien-2">Ouvrir l’espace promoteur</button>
+  </section>
+</main>
+
+<section id="carte" class="carte" hidden role="dialog" aria-modal="true" aria-labelledby="carte-titre">
+  <div class="carte__boite">
+    <header class="admin__tete">
+      <div><p class="etiquette">8 bis–10 boulevard du Midi · Le Raincy</p><h2 id="carte-titre">Le quartier, à pied</h2></div>
+      <button type="button" class="v-bouton" id="carte-fermer">Fermer</button>
+    </header>
+    <div class="carte__corps">
+      <div class="carte__plan" id="carte-plan"></div>
+      <div class="carte__cote">
+        <div class="carte__cats" id="carte-cats"></div>
+        <ol class="carte__liste" id="carte-liste"></ol>
+        <p class="p-note">Temps de marche estimés. Fond de plan : © les contributeurs d’OpenStreetMap. Implantation de la résidence indicative.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="admin" class="admin" hidden role="dialog" aria-modal="true" aria-labelledby="admin-titre">
+  <div class="admin__boite">
+    <header class="admin__tete">
+      <div><p class="etiquette">Espace promoteur</p><h2 id="admin-titre">Disponibilités et prix</h2></div>
+      <button type="button" class="v-bouton" id="admin-fermer">Fermer</button>
+    </header>
+    <p class="admin__mode" id="admin-mode"></p>
+    <div class="admin__barre">
+      <div class="admin__bilan" id="admin-bilan"></div>
+      <div class="admin__filtres">
+        <button type="button" data-filtre="tous" aria-pressed="true">Tous</button>
+        <button type="button" data-filtre="Disponible" aria-pressed="false">Disponibles</button>
+        <button type="button" data-filtre="Réservé" aria-pressed="false">Réservés</button>
+        <button type="button" data-filtre="Vendu" aria-pressed="false">Vendus</button>
+      </div>
+    </div>
+    <div class="admin__table"><table>
+      <thead><tr><th>Lot</th><th>Étage</th><th>Type</th><th>Surface</th><th>Statut</th><th>Prix</th><th></th></tr></thead>
+      <tbody id="admin-corps"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<footer class="pied">
+  <p><a href="#admin" id="admin-lien">Espace promoteur</a></p>
+  <p>Démonstration non contractuelle préparée par Maquette Vive pour Mendes Promotion. Perspectives, plans et surfaces : Mendes Promotion (plans de vente du 24/11/2025, surfaces indicatives). Les disponibilités affichées sont fictives.</p>
+</footer>
+
+<dialog class="fiche" id="fiche" aria-labelledby="fiche-titre">
+  <button type="button" class="fiche__fermer" id="fiche-fermer" aria-label="Fermer">×</button>
+  <div class="fiche__plan"><img id="fiche-plan" alt=""></div>
+  <div class="fiche__infos">
+    <p class="etiquette" id="fiche-etage"></p>
+    <h3 id="fiche-titre"></h3>
+    <p class="fiche__statut" id="fiche-statut"></p>
+    <dl class="fiche__resume">
+      <div><dt>Surface habitable</dt><dd id="fiche-hab"></dd></div>
+      <div><dt>Extérieur</dt><dd id="fiche-ext"></dd></div>
+      <div><dt>Tarif</dt><dd id="fiche-prix">Sur demande</dd></div>
+    </dl>
+    <table class="fiche__pieces"><tbody id="fiche-pieces"></tbody></table>
+    <a class="bouton bouton--plein" id="fiche-plan-lien" target="_blank" rel="noopener">Ouvrir le plan en grand</a>
+    <p class="fiche__note">Plan de vente non contractuel · surfaces indicatives</p>
+  </div>
+</dialog>
+
+
+<section id="three" class="vue3d" hidden role="dialog" aria-modal="true" aria-labelledby="v-titre">
+  <canvas id="canvas3d" role="img" aria-label="Maquette 3D de l’étage. La liste des logements est dans le panneau."></canvas>
+  <div id="tags"></div>
+  <header class="vue3d__tete vue3d__ui">
+    <button type="button" class="v-bouton" id="v-retour" aria-label="Retour à la façade">← Façade</button>
+    <div><span class="etiquette">Résidence Léane · bâtiment A</span><h2 id="v-titre"></h2></div>
+    <button type="button" class="v-bouton" id="v-quartier"><span class="v-long">Résidence et </span>quartier</button>
+  </header>
+  <nav class="vue3d__etages vue3d__ui" id="v-etages" aria-label="Étages"></nav>
+  <aside class="vue3d__panneau vue3d__ui" id="v-panneau"></aside>
+  <p class="vue3d__aide vue3d__ui"><span class="aide-souris">Molette ou glisser pour tourner autour de l’étage · cliquez sur un logement</span><span class="aide-doigt">Un doigt pour tourner autour de l’étage · touchez un logement</span></p>
+  <p class="vue3d__attente" id="v-attente" role="status" hidden>Chargement de la maquette…</p>
+  <div class="vue3d__visite">
+    <div class="v-piece" id="v-piece" aria-live="polite"></div>
+    <p class="v-astuce"><span class="aide-souris">Flèches ← → pour tourner · ↑ pour la pièce suivante</span><span class="aide-doigt">Tournez avec ↺ ↻ · passez à la pièce suivante</span></p>
+    <div class="v-commandes">
+      <button type="button" class="v-bouton" id="v-quitter">Quitter la visite</button>
+      <span class="v-titre" id="v-visite-titre"></span>
+      <button type="button" class="v-bouton v-rond" id="v-gauche" aria-label="Tourner à gauche">↺</button>
+      <button type="button" class="v-bouton" id="v-retourner">Se retourner</button>
+      <button type="button" class="v-bouton v-rond" id="v-droite" aria-label="Tourner à droite">↻</button>
+      <button type="button" class="v-bouton" id="v-precedent">← Pièce précédente</button>
+      <button type="button" class="v-bouton v-bouton--plein" id="v-suivant">Pièce suivante →</button>
+      <button type="button" class="v-bouton" id="v-photo" hidden>Photo réaliste</button>
+    </div>
+    <div class="v-barre" aria-hidden="true"><i id="v-avance"></i></div>
+  </div>
+  <div class="vr" id="vr" hidden role="dialog" aria-modal="true" aria-label="Photos réalistes du logement">
+    <div class="vr__cadre" id="vr-cadre"><img class="vr__img" id="vr-img-a" alt=""><img class="vr__img" id="vr-img-b" alt=""></div>
+    <div class="vr__voile" aria-hidden="true"></div>
+    <div class="vr__piece visible" id="vr-piece" aria-live="polite"></div>
+    <button type="button" class="vr__fleche vr__fleche--g" id="vr-prec" aria-label="Photo précédente">‹</button>
+    <button type="button" class="vr__fleche vr__fleche--d" id="vr-suiv" aria-label="Pièce suivante">›</button>
+    <p class="vr__astuce"><span class="aide-souris">Flèches pour changer de pièce · glissez pour regarder autour</span><span class="aide-doigt">Glissez pour regarder autour · flèches pour changer de pièce</span></p>
+    <div class="vr__commandes">
+      <button type="button" class="v-bouton" id="vr-quitter">Retour à la visite 3D</button>
+      <span class="v-titre" id="vr-compte"></span>
+      <button type="button" class="v-bouton v-bouton--plein" id="vr-suivante">Pièce suivante</button>
+    </div>
+    <p class="vr__mention">Image générée avec assistance IA à partir de la maquette 3D · ambiance et mobilier non contractuels</p>
+  </div>
+  <p class="vue3d__mention">Maquette 3D construite à partir des plans de vente du 24/11/2025 · non contractuelle · mobilier et disponibilités indicatifs</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="backoffice.js"></script>
+<script src="carte.js"></script>
+<script src="plus.js"></script>
+<script type="module" src="moteur.js"></script>
+
+</body></html>
