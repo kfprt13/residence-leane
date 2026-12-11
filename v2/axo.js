@@ -22,6 +22,10 @@ var INFO = (window.LOTS || []).filter(function (l) { return l.id === LOT; })[0] 
 var PANOS = {
   "Pièce principale": { src: "pano/piece-principale.jpg", ia: true },
 };
+// Vues fixes réalistes (photos 16:9, appareil 24 mm à 1,45 m) : remplacent le 360° quand elles existent.
+var VUES = {
+  "Pièce principale": [{ src: "vues/sejour-1.jpg", ia: true }, { src: "vues/sejour-2.jpg", ia: true }],
+};
 // Axonométrie : image réaliste (IA, calée sur la maquette) par défaut ; ?3d pour la maquette 3D tournante et les exports.
 var IMAGE = !new URLSearchParams(location.search).has("3d");
 var PLAN = { l: 2752, h: 1536 };
@@ -460,18 +464,61 @@ function capturer(p) {
 }
 function ouvrirPano(nom) {
   var p = parNom[nom]; courant = p;
+  if (VUES[nom]) { ouvrirVues(p); return "vues"; }
   // ordre de préférence : panorama réaliste livré, sinon panorama 3D précalculé, sinon calcul en direct
   var vrai = PANOS[nom] || (window.exporterPano.direct ? null : { src: "pano/base/" + p.slug + ".jpg", ia: false });
   if (vrai) {
     var t = chargeur.load(vrai.src); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
     panoScene.background = t;
   } else panoScene.background = capturer(p);
+  $("p-genre").textContent = "A 306 · vue à 360°";
   $("p-titre").textContent = p.titre;
   $("p-surface").textContent = m2(p.surface);
   $("p-mention").textContent = vrai && vrai.ia ? "Image générée avec assistance IA · aménagement indicatif · non contractuelle" : "Vue 3D indicative · non contractuelle";
   var dx = p.regard ? p.regard[0] - p.vue[0] : 0, dz = p.regard ? p.regard[1] - p.vue[1] : 1;
   // les images équirectangulaires sont décalées d'un quart de tour par rapport au calcul en direct
   lon = lonVise = Math.atan2(dx, dz) + (vrai ? Math.PI / 2 : 0); lat = latVise = -0.05;
+  return "pano";
+}
+
+/* ---------- Vues fixes d'une pièce : fondu entre les vues, léger travelling ---------- */
+var vueIdx = 0, vueImg = 0, travelling = null;
+function ouvrirVues(p) {
+  var liste = VUES[p.nom], pts = $("v-points");
+  $("p-titre").textContent = p.titre;
+  $("p-surface").textContent = m2(p.surface);
+  pts.innerHTML = "";
+  liste.forEach(function (v, i) {
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Vue " + (i + 1) + " sur " + liste.length);
+    b.addEventListener("click", function () { montrerVue(i); });
+    pts.appendChild(b);
+  });
+  pts.hidden = liste.length < 2;
+  liste.forEach(function (v) { var im = new Image(); im.src = v.src; });   // préchargement
+  vueIdx = -1; montrerVue(0, true);
+}
+function montrerVue(i, direct) {
+  var liste = VUES[courant.nom]; i = (i + liste.length) % liste.length;
+  if (i === vueIdx) return;
+  vueIdx = i;
+  var v = liste[i], imgs = [$("v-a"), $("v-b")], neuve = imgs[vueImg ^ 1], vieille = imgs[vueImg];
+  vueImg ^= 1;
+  neuve.src = v.src; neuve.alt = courant.titre + ", vue " + (i + 1);
+  $("p-mention").textContent = v.ia ? "Image générée avec assistance IA · aménagement indicatif · non contractuelle" : "Vue 3D indicative · non contractuelle";
+  [].forEach.call($("v-points").children, function (b, k) { b.classList.toggle("actif", k === i); });
+  $("p-genre").textContent = "A 306 · vue " + (i + 1) + " sur " + liste.length;
+  if (travelling) travelling.kill();
+  gsap.set(neuve, { scale: 1, zIndex: 2 }); gsap.set(vieille, { zIndex: 1 });
+  gsap.fromTo(neuve, { opacity: 0 }, { opacity: 1, duration: direct || CALME ? 0.01 : 0.9, ease: "power2.inOut", onComplete: function () { gsap.set(vieille, { opacity: 0 }); } });
+  if (!CALME) travelling = gsap.to(neuve, { scale: 1.06, duration: 14, ease: "none" });
+}
+function afficherPiece(nom) {
+  var genre = ouvrirPano(nom), vues = genre === "vues";
+  mode = genre;
+  canvas.hidden = vues; canvas.classList.toggle("pano", !vues);
+  $("v-cadre").hidden = !vues;
+  $("p-aide").textContent = vues ? (VUES[nom].length > 1 ? "Glissez ou utilisez les flèches pour changer de vue" : "") : "Faites glisser pour regarder autour de vous";
+  $("p-aide").style.opacity = $("p-aide").textContent ? 1 : 0;
 }
 function regarder() {
   lon += (lonVise - lon) * 0.12; lat += (latVise - lat) * 0.12;
@@ -548,9 +595,9 @@ function entrer(nom) {
   if (!IMAGE) t.to(camera, { zoom: 3.1, duration: CALME ? 0.01 : 1.25, ease: "power3.inOut", onUpdate: function () { camera.updateProjectionMatrix(); renderer.render(scene, camera); placerEtiquettes(); } }, 0);
   t.add(voile(true, 0.35), CALME ? 0 : 0.95);
   t.add(function () {
-    ouvrirPano(nom); fov = 72; panoCam.fov = CALME ? 72 : 100; panoCam.updateProjectionMatrix();
-    marquer(null); mode = "pano"; touche = false; $("p-aide").style.opacity = 1;
-    ecrans.axo.hidden = true; ecrans.pano.hidden = false; canvas.hidden = false; canvas.classList.add("pano"); canvas.style.cursor = "grab";
+    fov = 72; panoCam.fov = CALME ? 72 : 100; panoCam.updateProjectionMatrix();
+    marquer(null); touche = false; afficherPiece(nom);
+    ecrans.axo.hidden = true; ecrans.pano.hidden = false; canvas.style.cursor = "grab";
     voile(false, 0.7); $("p-retour").focus({ preventScroll: true });
   });
 }
@@ -558,7 +605,8 @@ function sortirPano() {
   var t = gsap.timeline();
   t.add(voile(true, 0.4));
   t.add(function () {
-    ecrans.pano.hidden = true; ecrans.axo.hidden = false; canvas.classList.remove("pano"); mode = "axo";
+    ecrans.pano.hidden = true; ecrans.axo.hidden = false; canvas.classList.remove("pano"); canvas.hidden = IMAGE; mode = "axo";
+    if (travelling) travelling.kill();
     voile(false, 0.6);
     if (IMAGE) {
       canvas.hidden = true;
@@ -575,7 +623,7 @@ function voisin(sens) {
   var i = PIECES.indexOf(courant), p = PIECES[(i + sens + PIECES.length) % PIECES.length];
   var t = gsap.timeline();
   t.add(voile(true, 0.3));
-  t.add(function () { ouvrirPano(p.nom); panoCam.fov = CALME ? 72 : 86; voile(false, 0.5); });
+  t.add(function () { afficherPiece(p.nom); panoCam.fov = CALME ? 72 : 86; voile(false, 0.5); });
 }
 
 /* ---------- Façade ---------- */
@@ -662,7 +710,20 @@ function brancher() {
       if (e.key === "ArrowRight") lonVise -= 0.35;
       if (e.key === "PageDown") voisin(1);
       if (e.key === "PageUp") voisin(-1);
+    } else if (mode === "vues") {
+      if (e.key === "Escape") sortirPano();
+      if (e.key === "ArrowLeft") montrerVue(vueIdx - 1);
+      if (e.key === "ArrowRight") montrerVue(vueIdx + 1);
+      if (e.key === "PageDown") voisin(1);
+      if (e.key === "PageUp") voisin(-1);
     } else if (mode === "axo" && e.key === "Escape") versFacade();
+  });
+  var vb = null, cadre = $("v-cadre");
+  cadre.addEventListener("pointerdown", function (e) { vb = e.clientX; });
+  cadre.addEventListener("pointerup", function (e) {
+    if (vb == null) return; var dx = e.clientX - vb; vb = null;
+    if (Math.abs(dx) > 40) montrerVue(vueIdx + (dx < 0 ? 1 : -1));
+    else if (VUES[courant.nom] && VUES[courant.nom].length > 1) montrerVue(vueIdx + 1);
   });
   // la maquette se charge pendant qu'on regarde la façade
   var go = function () { init3D(); };

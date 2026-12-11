@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="v2.css?v=3">
+<link rel="stylesheet" href="v2.css?v=4">
 </head>
 <body>
 <div class="bandeau-demo">Démonstration privée préparée par Maquette Vive pour Mendes Promotion · disponibilités fictives</div>
@@ -70,10 +70,14 @@
 
 <!-- 3. Vue à 360° d'une pièce -->
 <section id="pano" class="ecran ecran--pano" aria-labelledby="p-titre" hidden>
+  <div id="v-cadre" class="vues" hidden>
+    <img id="v-a" alt="" decoding="async"><img id="v-b" alt="" decoding="async">
+  </div>
+  <div id="v-points" class="vues__points" hidden></div>
   <div class="pano__ui">
     <button type="button" class="bouton-retour" id="p-retour">← Plan du logement</button>
     <div class="pano__titre">
-      <span class="etiquette">A 306 · vue à 360°</span>
+      <span class="etiquette" id="p-genre">A 306 · vue à 360°</span>
       <h2 id="p-titre"></h2>
       <p id="p-surface" class="pano__surface"></p>
     </div>
@@ -96,6 +100,6 @@
   "three/addons/": "./vendor/addons/"
 } }
 </script>
-<script type="module" src="axo.js?v=3"></script>
+<script type="module" src="axo.js?v=4"></script>
 </body>
 </html>
