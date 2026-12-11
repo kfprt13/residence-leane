@@ -882,6 +882,7 @@ function panneauEtage() {
     b.addEventListener("mouseleave", function () { marquer(null); });
   });
 }
+var V2 = { "A 306": "v2/?depuis=visite" };
 function choisir(id) {
   if (!etage || !etage.lots[id]) return;
   choisi = id; teinter();
@@ -893,7 +894,9 @@ function choisir(id) {
     '<dl class="p-resume"><div><dt>Surface habitable</dt><dd>' + (l.hab ? m2(l.hab) : "") + "</dd></div><div><dt>Extérieur</dt><dd>" + exterieurs(l) + "</dd></div><div><dt>Tarif</dt><dd>" + (window.prixTexte ? window.prixTexte(l) : "Sur demande") + "</dd></div></dl>" +
     '<table class="p-pieces"><tbody>' + (l.pieces || []).filter(function (p) { return !/^vmc/i.test(p[0]); }).map(function (p) { return "<tr><th>" + p[0] + "</th><td>" + m2(p[1]) + "</td></tr>"; }).join("") + "</tbody></table>" +
     (l.statut === "Vendu" ? '<p class="p-note">Ce logement est vendu : la visite est fermée.</p>' : L.route ? '<button type="button" class="bouton bouton--plein" id="p-visiter">Visiter ce logement</button>' : "") +
-    (l.img ? '<a class="bouton" href="assets/plans/' + l.img + '.jpg" target="_blank" rel="noopener">Voir le plan de vente</a>' : "");
+    (l.img ? '<a class="bouton" href="assets/plans/' + l.img + '.jpg" target="_blank" rel="noopener">Voir le plan de vente</a>' : "") +
+    // logements qui ont aussi la version 2 : plan coupé réaliste et photos de chaque pièce
+    (V2[id] && l.statut !== "Vendu" ? '<a class="bouton bouton--plein" href="' + V2[id] + '">Plan et photos réalistes</a>' : "");
   $("v-panneau").innerHTML = h;
   $("v-panneau").classList.add("ouvert");
   $("p-retour").addEventListener("click", function () { choisi = null; teinter(); panneauEtage(); });

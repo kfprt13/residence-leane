@@ -737,6 +737,15 @@ function brancher() {
   if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
 }
 brancher();
+// arrivée depuis la visite 3D de la version 1 : on ouvre directement le plan, et le retour ramène à la visite
+if (new URLSearchParams(location.search).get("depuis") === "visite") {
+  var retour = $("a-retour");
+  retour.textContent = "← Visite 3D";
+  retour.replaceWith(retour = retour.cloneNode(true));
+  retour.addEventListener("click", function () { if (document.referrer.indexOf(location.origin) === 0) history.back(); else location.href = "../"; });
+  ecrans.facade.hidden = true;
+  versAxo();
+}
 
 /* ---------- Export des panoramas de base (géométrie exacte) pour l'habillage réaliste ---------- */
 // Dans la console : await window.exporterPano("Chambre 1")  →  image JPEG 2:1 (équirectangulaire)
