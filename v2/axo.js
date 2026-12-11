@@ -25,6 +25,13 @@ var PANOS = {
 // Vues fixes réalistes (photos 16:9, appareil 24 mm à 1,45 m) : remplacent le 360° quand elles existent.
 var VUES = {
   "Pièce principale": [{ src: "vues/sejour-1.jpg", ia: true }, { src: "vues/sejour-2.jpg", ia: true }],
+  "Cuisine": [{ src: "vues/cuisine.jpg", ia: true }],
+  "Chambre 1": [{ src: "vues/chambre-1.jpg", ia: true }],
+  "Chambre 2": [{ src: "vues/chambre-2.jpg", ia: true }],
+  "Chambre 3": [{ src: "vues/chambre-3.jpg", ia: true }],
+  "Sdb": [{ src: "vues/sdb.jpg", ia: true }],
+  "Terrasse 1": [{ src: "vues/terrasse-1.jpg", ia: true }],
+  "Terrasse 2": [{ src: "vues/terrasse-2.jpg", ia: true }],
 };
 // Axonométrie : image réaliste (IA, calée sur la maquette) par défaut ; ?3d pour la maquette 3D tournante et les exports.
 var IMAGE = !new URLSearchParams(location.search).has("3d");
@@ -506,7 +513,7 @@ function montrerVue(i, direct) {
   neuve.src = v.src; neuve.alt = courant.titre + ", vue " + (i + 1);
   $("p-mention").textContent = v.ia ? "Image générée avec assistance IA · aménagement indicatif · non contractuelle" : "Vue 3D indicative · non contractuelle";
   [].forEach.call($("v-points").children, function (b, k) { b.classList.toggle("actif", k === i); });
-  $("p-genre").textContent = "A 306 · vue " + (i + 1) + " sur " + liste.length;
+  $("p-genre").textContent = liste.length > 1 ? "A 306 · vue " + (i + 1) + " sur " + liste.length : "Logement A 306";
   if (travelling) travelling.kill();
   gsap.set(neuve, { scale: 1, zIndex: 2 }); gsap.set(vieille, { zIndex: 1 });
   gsap.fromTo(neuve, { opacity: 0 }, { opacity: 1, duration: direct || CALME ? 0.01 : 0.9, ease: "power2.inOut", onComplete: function () { gsap.set(vieille, { opacity: 0 }); } });
