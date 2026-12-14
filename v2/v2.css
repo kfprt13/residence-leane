@@ -43,6 +43,11 @@ em { font-style: italic; color: var(--or); }
 .facade__voir { margin-top: 6px; color: var(--or-clair) !important; font-weight: 400; }
 .facade__cible:hover .facade__bulle, .facade__cible:focus-visible .facade__bulle { transform: translateX(4px); border-color: var(--or); }
 .mention--facade { color: rgba(248,246,242,.7); }
+.facade__quartier { position: absolute; z-index: 6; left: 24px; bottom: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.facade__quartier .etiquette { color: var(--or-clair); }
+.bouton-quartier { padding: 10px 16px; border: 1px solid rgba(248,246,242,.4); border-radius: 2px; background: rgba(12,12,12,.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--blanc); font-size: 14px; text-decoration: none; transition: background .3s, border-color .3s; }
+.bouton-quartier:hover, .bouton-quartier:focus-visible { background: rgba(12,12,12,.75); border-color: var(--or); }
+@media (max-width: 700px) { .facade__quartier { left: 14px; right: 14px; bottom: 44px; } .bouton-quartier { font-size: 13px; padding: 9px 12px; } }
 
 /* ---------- 2. Axonométrie ---------- */
 .ecran--axo { color: var(--encre); pointer-events: none; }
