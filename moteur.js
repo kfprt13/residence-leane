@@ -180,7 +180,7 @@ function init() {
   canvas.addEventListener("click", function (e) {
     var b = canvas._bas || [e.clientX, e.clientY];
     if (Math.hypot(e.clientX - b[0], e.clientY - b[1]) > 6) return;
-    if (mode === "quartier") { var nv = nivSous(e); if (nv !== null) allerEtage(nv); return; }
+    if (mode === "quartier") return;   // vue du quartier : contemplative, pas de choix d'étage
     if (mode !== "axo") return;
     var id = lotSous(e);
     if (id) choisir(id);
@@ -806,7 +806,7 @@ function fermerVue() {
   } });
 }
 function changerEtage(n) {
-  if (mode === "quartier") { allerEtage(n); return; }
+  if (mode === "quartier") return;
   if (!etage || n === etage.n || mode === "vol") return;
   if (mode === "visite") quitterVisite(true);
   gsap.to(canvas, { opacity: 0, duration: 0.25, onComplete: function () {
@@ -831,7 +831,7 @@ function lotSous(e) {
   var h = raycaster.intersectObjects(sols, false);
   return h.length ? h[0].object.userData.lot : null;
 }
-function auSurvol(e) { if (mode === "quartier") { marquerNiv(nivSous(e)); return; } if (mode !== "axo") return; marquer(lotSous(e)); }
+function auSurvol(e) { if (mode === "quartier") return; if (mode !== "axo") return; marquer(lotSous(e)); }
 function marquer(id) {
   if (survol === id) return;
   survol = id;
@@ -1517,12 +1517,8 @@ function marquerNiv(n) {
   [].forEach.call(document.querySelectorAll("[data-niv]"), function (b) { b.classList.toggle("survol", +b.dataset.niv === n); });
 }
 function panneauQuartier() {
-  var q = quartier.donnees, h = '<p class="etiquette">8 bis–10 boulevard du Midi · Le Raincy</p><h3>Choisissez un étage</h3><div class="p-liste">';
-  for (var n = 5; n >= 0; n--) {
-    var nb = (window.LOTS || []).filter(function (l) { return l.etage === n && !l.fusion; }), di = nb.filter(function (l) { return l.statut === "Disponible"; }).length;
-    h += '<button type="button" class="p-lot p-lot--niv" data-niv="' + n + '"><span class="p-lot__type">' + (n === 0 ? "RDC" : n === 1 ? "1er" : n + "e") + "</span><span>" + nb.length + " logement" + (nb.length > 1 ? "s" : "") + '</span><span class="p-lot__st">' + di + " disponible" + (di > 1 ? "s" : "") + "</span></button>";
-  }
-  h += '</div><p class="etiquette" style="margin-top:18px">À pied</p><ul class="p-lieux">';
+  var q = quartier.donnees, h = '<p class="etiquette">8 bis–10 boulevard du Midi · Le Raincy</p><h3>La résidence dans son quartier</h3>';
+  h += '<p class="etiquette" style="margin-top:18px">À pied</p><ul class="p-lieux">';
   var vus = {}, n2 = 0;
   q.lieux.forEach(function (l) {
     var cat = l.t === "gare" || l.t === "station" ? "Gare" : /school|college|kindergarten/.test(l.t) ? "École" : l.t === "supermarket" ? "Supermarché" : l.t === "bakery" ? "Boulangerie" : l.t === "pharmacy" ? "Pharmacie" : l.t === "marketplace" ? "Marché" : null;
@@ -1532,11 +1528,6 @@ function panneauQuartier() {
   });
   h += '</ul><p class="p-note">Quartier : © les contributeurs d’OpenStreetMap. Implantation et toiture indicatives.</p>';
   $("v-panneau").innerHTML = h;
-  [].forEach.call($("v-panneau").querySelectorAll("[data-niv]"), function (b) {
-    b.addEventListener("click", function () { allerEtage(+b.dataset.niv); });
-    b.addEventListener("mouseenter", function () { marquerNiv(+b.dataset.niv); });
-    b.addEventListener("mouseleave", function () { marquerNiv(null); });
-  });
 }
 
 document.addEventListener("lots:maj", function () {
