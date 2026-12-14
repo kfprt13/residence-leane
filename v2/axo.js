@@ -22,12 +22,12 @@ var INFO = (window.LOTS || []).filter(function (l) { return l.id === LOT; })[0] 
 var PANOS = {
   "Pièce principale": { src: "pano/piece-principale.jpg", ia: true },
 };
-// Vues fixes réalistes (photos 16:9, appareil 24 mm à 1,45 m) : remplacent le 360° quand elles existent.
+// Vues réalistes : panoramas 21:9 (140°, appareil à 1,45 m) qu'on fait glisser ; 16:9 là où le panorama n'est pas encore fait.
 var VUES = {
-  "Pièce principale": [{ src: "vues/sejour-1.jpg?v=6", ia: true }, { src: "vues/sejour-2.jpg?v=6", ia: true }],
-  "Cuisine": [{ src: "vues/cuisine.jpg?v=6", ia: true }],
-  "Chambre 1": [{ src: "vues/chambre-1.jpg?v=6", ia: true }],
-  "Chambre 2": [{ src: "vues/chambre-2.jpg?v=6", ia: true }],
+  "Pièce principale": [{ src: "vues/pano-sejour-1.jpg?v=7", ia: true }, { src: "vues/pano-sejour-2.jpg?v=7", ia: true }],
+  "Cuisine": [{ src: "vues/pano-cuisine.jpg?v=7", ia: true }],
+  "Chambre 1": [{ src: "vues/pano-chambre-1.jpg?v=7", ia: true }],
+  "Chambre 2": [{ src: "vues/pano-chambre-2.jpg?v=7", ia: true }],
   "Chambre 3": [{ src: "vues/chambre-3.jpg?v=6", ia: true }],
   "Sdb": [{ src: "vues/sdb.jpg?v=6", ia: true }],
   "Terrasse 1": [{ src: "vues/terrasse-1.jpg?v=6", ia: true }],
@@ -488,21 +488,43 @@ function ouvrirPano(nom) {
   return "pano";
 }
 
-/* ---------- Vues fixes d'une pièce : fondu entre les vues, léger travelling ---------- */
-var vueIdx = 0, vueImg = 0, travelling = null;
+/* ---------- Vues d'une pièce : photos panoramiques qu'on fait glisser à gauche et à droite ---------- */
+var vueIdx = 0, vueImg = 0, travelling = null, pan = { x: 50 };
 function ouvrirVues(p) {
   var liste = VUES[p.nom], pts = $("v-points");
   $("p-titre").textContent = p.titre;
   $("p-surface").textContent = m2(p.surface);
   pts.innerHTML = "";
+  if (liste.length > 1) pts.appendChild(fleche("‹", "Vue précédente", -1));
   liste.forEach(function (v, i) {
-    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Vue " + (i + 1) + " sur " + liste.length);
+    var b = document.createElement("button"); b.type = "button"; b.className = "point"; b.setAttribute("aria-label", "Vue " + (i + 1) + " sur " + liste.length);
     b.addEventListener("click", function () { montrerVue(i); });
     pts.appendChild(b);
   });
+  if (liste.length > 1) pts.appendChild(fleche("›", "Vue suivante", 1));
   pts.hidden = liste.length < 2;
   liste.forEach(function (v) { var im = new Image(); im.src = v.src; });   // préchargement
   vueIdx = -1; montrerVue(0, true);
+}
+function fleche(txt, nom, sens) {
+  var b = document.createElement("button"); b.type = "button"; b.className = "fleche"; b.textContent = txt; b.setAttribute("aria-label", nom);
+  b.addEventListener("click", function () { montrerVue(vueIdx + sens); });
+  return b;
+}
+function imageVue() { return [$("v-a"), $("v-b")][vueImg]; }
+// largeur de l'image qui dépasse de l'écran (px) : sert à convertir un glissement en pourcentage
+function debord() {
+  var im = imageVue(), c = $("v-cadre"), W = c.clientWidth, H = c.clientHeight;
+  if (!im.naturalWidth) return 0;
+  return Math.max(0, H * im.naturalWidth / im.naturalHeight - W);
+}
+function poserPan() { imageVue().style.objectPosition = pan.x + "% 50%"; }
+function balayer() {        // dérive lente gauche-droite tant qu'on ne touche à rien
+  if (travelling) travelling.kill();
+  if (CALME || mode !== "vues" || debord() < 40) return;
+  travelling = gsap.timeline({ defaults: { ease: "sine.inOut", onUpdate: poserPan } })
+    .to(pan, { x: 15, duration: 2 + 9 * Math.abs(pan.x - 15) / 70 })
+    .add(gsap.to(pan, { x: 85, duration: 22, repeat: -1, yoyo: true, ease: "sine.inOut", onUpdate: poserPan }));
 }
 function montrerVue(i, direct) {
   var liste = VUES[courant.nom]; i = (i + liste.length) % liste.length;
@@ -510,21 +532,23 @@ function montrerVue(i, direct) {
   vueIdx = i;
   var v = liste[i], imgs = [$("v-a"), $("v-b")], neuve = imgs[vueImg ^ 1], vieille = imgs[vueImg];
   vueImg ^= 1;
+  if (travelling) travelling.kill();
+  pan.x = 50; neuve.style.objectPosition = "50% 50%";
   neuve.src = v.src; neuve.alt = courant.titre + ", vue " + (i + 1);
   $("p-mention").textContent = v.ia ? "Image générée avec assistance IA · aménagement indicatif · non contractuelle" : "Vue 3D indicative · non contractuelle";
-  [].forEach.call($("v-points").children, function (b, k) { b.classList.toggle("actif", k === i); });
+  [].forEach.call($("v-points").querySelectorAll(".point"), function (b, k) { b.classList.toggle("actif", k === i); });
   $("p-genre").textContent = liste.length > 1 ? "A 306 · vue " + (i + 1) + " sur " + liste.length : "Logement A 306";
-  if (travelling) travelling.kill();
-  gsap.set(neuve, { scale: 1, zIndex: 2 }); gsap.set(vieille, { zIndex: 1 });
+  gsap.set(neuve, { zIndex: 2 }); gsap.set(vieille, { zIndex: 1 });
   gsap.fromTo(neuve, { opacity: 0 }, { opacity: 1, duration: direct || CALME ? 0.01 : 0.9, ease: "power2.inOut", onComplete: function () { gsap.set(vieille, { opacity: 0 }); } });
-  if (!CALME) travelling = gsap.to(neuve, { scale: 1.06, duration: 14, ease: "none" });
+  var go = function () { travelling = gsap.delayedCall(1.5, balayer); };
+  if (neuve.complete && neuve.naturalWidth) go(); else neuve.onload = function () { neuve.onload = null; if (imageVue() === neuve) go(); };
 }
 function afficherPiece(nom) {
   var genre = ouvrirPano(nom), vues = genre === "vues";
   mode = genre;
   canvas.hidden = vues; canvas.classList.toggle("pano", !vues);
   $("v-cadre").hidden = !vues;
-  $("p-aide").textContent = vues ? (VUES[nom].length > 1 ? "Glissez ou utilisez les flèches pour changer de vue" : "") : "Faites glisser pour regarder autour de vous";
+  $("p-aide").textContent = vues ? "Faites glisser pour regarder à gauche et à droite" : "Faites glisser pour regarder autour de vous";
   $("p-aide").style.opacity = $("p-aide").textContent ? 1 : 0;
 }
 function regarder() {
@@ -726,12 +750,14 @@ function brancher() {
     } else if (mode === "axo" && e.key === "Escape") versFacade();
   });
   var vb = null, cadre = $("v-cadre");
-  cadre.addEventListener("pointerdown", function (e) { vb = e.clientX; });
-  cadre.addEventListener("pointerup", function (e) {
-    if (vb == null) return; var dx = e.clientX - vb; vb = null;
-    if (Math.abs(dx) > 40) montrerVue(vueIdx + (dx < 0 ? 1 : -1));
-    else if (VUES[courant.nom] && VUES[courant.nom].length > 1) montrerVue(vueIdx + 1);
+  cadre.addEventListener("pointerdown", function (e) { vb = { x: e.clientX, p: pan.x }; if (travelling) travelling.kill(); try { cadre.setPointerCapture(e.pointerId); } catch (_) {} });
+  cadre.addEventListener("pointermove", function (e) {
+    if (!vb) return; var d = debord(); if (!d) return;
+    pan.x = Math.max(0, Math.min(100, vb.p - (e.clientX - vb.x) / d * 100)); poserPan();
   });
+  var lacher = function () { if (!vb) return; vb = null; if (travelling) travelling.kill(); travelling = gsap.delayedCall(6, balayer); };
+  cadre.addEventListener("pointerup", lacher); cadre.addEventListener("pointercancel", lacher);
+  window.addEventListener("resize", function () { if (mode === "vues") poserPan(); });
   // la maquette se charge pendant qu'on regarde la façade
   var go = function () { init3D(); };
   if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);

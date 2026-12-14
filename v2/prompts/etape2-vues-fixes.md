@@ -25,3 +25,10 @@ Prompts complets : flux ElevenLabs « Résidence Léane · A 306 · axonométrie
 ## Reprises (même jour, ≈ 0,66 $)
 Chambre 1 (lit recadré et tourné), cuisine (fenêtre inventée) et salle de bains (fenêtre inventée dans la douche) s'écartaient de la maquette : refaites avec un prompt qui commence par « Edit image 1; do not create a new composition », décrit la position de chaque mur, meuble et ouverture, et interdit toute nouvelle ouverture. Les 3 reprises se superposent au cadrage 3D.
 Coût total de la séance : ≈ 3,10 $.
+
+## Étape 3 : vues panoramiques qu'on fait glisser (14/12/2026)
+Bases 3D en projection cylindrique 21:9, 140° (`window.exporterCyl(de, vers, 140, 3360, 1440)` avec `?3d`) → `vues/base/pano-<piece>.jpg`, mêmes points de vue que l'étape 2.
+Nano Banana Pro, 21:9, 4K (6 336 × 2 688, ramené à 4 200 × 1 782) ; prompt « Edit image 1 » + disposition stricte de gauche à droite.
+Le prix a augmenté : 2 727 crédits ≈ 0,45 $ par image (2K coûte presque autant). Budget validé ≈ 2,30 $ → 5 vues faites : séjour 1 et 2, cuisine, chambres 1 et 2 (≈ 2,25 $). Les 5 suivent la maquette.
+Restent en 16:9 : chambre 3, salle de bains, terrasses 1 et 2 (≈ 1,80 $ pour les passer en panorama ; prompts et bases déjà prêts dans le flux).
+Visionneuse : on fait glisser l'image à gauche et à droite, dérive lente automatique, flèches et points pour changer de vue.

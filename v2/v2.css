@@ -91,15 +91,18 @@ em { font-style: italic; color: var(--or); }
 .pano__aide { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 20px; background: rgba(12,12,12,.55); font-size: 13px; transition: opacity .6s; }
 .ecran--pano .mention { color: rgba(248,246,242,.75); }
 
-.vues { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0A0A0A; pointer-events: auto; cursor: pointer; touch-action: pan-y; }
-.vues img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform-origin: 50% 55%; user-select: none; -webkit-user-drag: none; }
-.vues__points { position: absolute; z-index: 5; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; gap: 10px; pointer-events: auto; }
-.vues__points button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid rgba(248,246,242,.8); background: transparent; }
-.vues__points button.actif { background: var(--or); border-color: var(--or); }
-@media (max-aspect-ratio: 1/1) { .vues img { object-fit: contain; } }
+.vues { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0A0A0A; pointer-events: auto; cursor: grab; touch-action: none; }
+.vues:active { cursor: grabbing; }
+.vues img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; object-position: 50% 50%; user-select: none; -webkit-user-drag: none; }
+.vues__points { position: absolute; z-index: 5; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+.vues__points .point { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid rgba(248,246,242,.8); background: transparent; }
+.vues__points .point.actif { background: var(--or); border-color: var(--or); }
+.vues__points .fleche { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(248,246,242,.6); background: rgba(10,10,10,.35); color: #F8F6F2; font-size: 22px; line-height: 1; padding: 0 0 3px; margin: 0 6px; cursor: pointer; }
+.vues__points .fleche:hover { background: rgba(10,10,10,.6); }
 .fondu { position: fixed; inset: 0; z-index: 20; background: #F3EFE8; opacity: 0; pointer-events: none; }
 
 @media (max-width: 700px) {
+  .vues__points { bottom: 150px; }
   .axo__fiche { padding: 12px 14px 8px; }
   .axo__titre { font-size: 24px; }
   .axo__pieces { display: none; }
