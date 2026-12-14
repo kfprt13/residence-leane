@@ -526,22 +526,30 @@ function balayer() {        // dérive lente gauche-droite tant qu'on ne touche 
     .to(pan, { x: 15, duration: 2 + 9 * Math.abs(pan.x - 15) / 70 })
     .add(gsap.to(pan, { x: 85, duration: 22, repeat: -1, yoyo: true, ease: "sine.inOut", onUpdate: poserPan }));
 }
+var jetonVue = 0, vuePrete = Promise.resolve();
 function montrerVue(i, direct) {
   var liste = VUES[courant.nom]; i = (i + liste.length) % liste.length;
-  if (i === vueIdx) return;
+  if (i === vueIdx) return vuePrete;
   vueIdx = i;
   var v = liste[i], imgs = [$("v-a"), $("v-b")], neuve = imgs[vueImg ^ 1], vieille = imgs[vueImg];
   vueImg ^= 1;
+  var jeton = ++jetonVue;
   if (travelling) travelling.kill();
+  gsap.killTweensOf(neuve);
+  // l'image cachée garde l'ancienne photo tant que la nouvelle n'est pas décodée : on la garde invisible jusque-là
+  gsap.set(neuve, { opacity: 0, zIndex: 2 }); gsap.set(vieille, { zIndex: 1 });
   pan.x = 50; neuve.style.objectPosition = "50% 50%";
   neuve.src = v.src; neuve.alt = courant.titre + ", vue " + (i + 1);
   $("p-mention").textContent = v.ia ? "Image générée avec assistance IA · aménagement indicatif · non contractuelle" : "Vue 3D indicative · non contractuelle";
   [].forEach.call($("v-points").querySelectorAll(".point"), function (b, k) { b.classList.toggle("actif", k === i); });
   $("p-genre").textContent = liste.length > 1 ? "A 306 · vue " + (i + 1) + " sur " + liste.length : "Logement A 306";
-  gsap.set(neuve, { zIndex: 2 }); gsap.set(vieille, { zIndex: 1 });
-  gsap.fromTo(neuve, { opacity: 0 }, { opacity: 1, duration: direct || CALME ? 0.01 : 0.9, ease: "power2.inOut", onComplete: function () { gsap.set(vieille, { opacity: 0 }); } });
-  var go = function () { travelling = gsap.delayedCall(1.5, balayer); };
-  if (neuve.complete && neuve.naturalWidth) go(); else neuve.onload = function () { neuve.onload = null; if (imageVue() === neuve) go(); };
+  var pret = neuve.decode ? neuve.decode().catch(function () {}) : new Promise(function (r) { neuve.onload = neuve.onerror = r; });
+  vuePrete = pret.then(function () {
+    if (jeton !== jetonVue) return;
+    gsap.to(neuve, { opacity: 1, duration: direct || CALME ? 0.01 : 0.9, ease: "power2.inOut", onComplete: function () { if (jeton === jetonVue) gsap.set(vieille, { opacity: 0 }); } });
+    travelling = gsap.delayedCall(1.5, balayer);
+  });
+  return vuePrete;
 }
 function afficherPiece(nom) {
   var genre = ouvrirPano(nom), vues = genre === "vues";
@@ -629,7 +637,8 @@ function entrer(nom) {
     fov = 72; panoCam.fov = CALME ? 72 : 100; panoCam.updateProjectionMatrix();
     marquer(null); touche = false; afficherPiece(nom);
     ecrans.axo.hidden = true; ecrans.pano.hidden = false; canvas.style.cursor = "grab";
-    voile(false, 0.7); $("p-retour").focus({ preventScroll: true });
+    (mode === "vues" ? vuePrete : Promise.resolve()).then(function () { voile(false, 0.7); });
+    $("p-retour").focus({ preventScroll: true });
   });
 }
 function sortirPano() {
@@ -638,6 +647,7 @@ function sortirPano() {
   t.add(function () {
     ecrans.pano.hidden = true; ecrans.axo.hidden = false; canvas.classList.remove("pano"); canvas.hidden = IMAGE; mode = "axo";
     if (travelling) travelling.kill();
+    jetonVue++; gsap.set([$("v-a"), $("v-b")], { opacity: 0 });
     voile(false, 0.6);
     if (IMAGE) {
       canvas.hidden = true;
@@ -654,7 +664,11 @@ function voisin(sens) {
   var i = PIECES.indexOf(courant), p = PIECES[(i + sens + PIECES.length) % PIECES.length];
   var t = gsap.timeline();
   t.add(voile(true, 0.3));
-  t.add(function () { afficherPiece(p.nom); panoCam.fov = CALME ? 72 : 86; voile(false, 0.5); });
+  t.add(function () {
+    afficherPiece(p.nom); panoCam.fov = CALME ? 72 : 86;
+    // on ne lève le voile qu'une fois la photo de la nouvelle pièce prête (sinon l'ancienne apparaît un instant)
+    (mode === "vues" ? vuePrete : Promise.resolve()).then(function () { voile(false, 0.5); });
+  });
 }
 
 /* ---------- Façade ---------- */
