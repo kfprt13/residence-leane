@@ -254,7 +254,16 @@ body.admin-ouvert { overflow: hidden; }
 .carte[hidden] { display: none; }
 .carte__boite { max-width: 1180px; margin: 0 auto; padding: 28px 24px 40px; }
 .carte__corps { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 24px; margin-top: 20px; }
-.carte__plan svg { display: block; width: 100%; height: auto; border: 1px solid rgba(201,169,110,.3); }
+.carte__plan { position: relative; }
+.carte__plan > svg { display: block; width: 100%; height: auto; aspect-ratio: 1; border: 1px solid rgba(201,169,110,.3); touch-action: none; cursor: grab; user-select: none; }
+.carte__plan > svg:active { cursor: grabbing; }
+.c-bat { vector-effect: non-scaling-stroke; } .c-rue { vector-effect: none; }
+.c-boussole { position: absolute; top: 14px; right: 16px; width: 22px; pointer-events: none; }
+.c-echelle-html { position: absolute; left: 16px; bottom: 14px; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 400 11px var(--sans); color: var(--or-clair); }
+.c-echelle-html i { display: block; height: 2px; background: var(--or-clair); }
+.c-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.c-zoom button { width: 40px; height: 40px; background: rgba(10,10,10,.8); border: 1px solid rgba(201,169,110,.5); color: var(--or-clair); font-size: 20px; line-height: 1; cursor: pointer; }
+.c-zoom button:hover { border-color: var(--or); }
 .c-fond { fill: #141311; } .c-parc { fill: #24382a; } .c-bat { fill: #3a3733; stroke: #4a4640; stroke-width: .5; }
 .c-rue { fill: none; stroke: #23211e; stroke-linecap: round; stroke-linejoin: round; } .c-rail { fill: none; stroke: #6a655c; stroke-width: 2; stroke-dasharray: 7 5; }
 .c-res { fill: var(--or); stroke: var(--or-clair); stroke-width: 1.5; }
